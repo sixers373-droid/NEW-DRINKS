@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手搖飲評分誌 Pro + 記帳</title>
+    <style>
+        :root {
+            --primary-brown: #8d6e63;
+            --accent-gold: #f39c12;
+            --bg-soft: #f4f1ea;
+            --card-white: #ffffff;
+            --text-main: #3e2723;
+            --price-tag: #27ae60;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-soft);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 500px; width: 100%; }
+
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-weight: 300; letter-spacing: 2px; margin-bottom: 5px; }
+        
+        /* 統計儀表板 */
+        .stats-dashboard {
+            display: flex;
+            justify-content: space-around;
+            background: var(--primary-brown);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(141, 110, 99, 0.2);
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 1.4em; font-weight: bold; display: block; }
+        .stat-label { font-size: 0.75em; opacity: 0.8; }
+
+        /* 輸入區塊 */
+        .input-section {
+            background: var(--card-white);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .input-row { display: flex; gap: 10px; }
+        .input-group { margin-bottom: 15px; flex: 1; }
+        label { font-size: 0.85em; font-weight: bold; margin-bottom: 5px; display: block; color: var(--primary-brown); }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #fafafa;
+            box-sizing: border-box;
+        }
+
+        button.add-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-brown);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* 列表樣式 */
+        .shop-group { margin-bottom: 30px; }
+        .shop-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            border-left: 4px solid var(--accent-gold);
+            padding-left: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-card {
+            background: white;
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .drink-name { font-size: 1.05em; font-weight: 600; }
+        .price-text { color: var(--price-tag); font-weight: bold; font-size: 0.9em; }
+        .rating-stars { color: var(--accent-gold); font-size: 0.85em; margin-top: 4px; display: block;}
+        
+        .card-bottom {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .del-link { color: #ccc; cursor: pointer; font-size: 0.9em; }
+        .del-link:hover { color: #e74c3c; }
+
+        hr { border: 0; border-top: 1px solid #ddd; margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>飲品評分誌．記帳本</h1>
+    </header>
+
+    <div class="stats-dashboard">
+        <div class="stat-item">
+            <span class="stat-label">總累積花費</span>
+            <span class="stat-value" id="totalCost">$0</span>
+        </div>
+        <div class="stat-item" style="border-left: 1px solid rgba(255,255,255,0.2); padding-left: 20px;">
+            <span class="stat-label">已解鎖品項</span>
+            <span class="stat-value" id="totalCups">0 杯</span>
+        </div>
+    </div>
+
+    <div class="input-section">
+        <div class="input-row">
+            <div class="input-group">
+                <label>店家</label>
+                <input type="text" id="shop" placeholder="如：得正">
+            </div>
+            <div class="input-group" style="flex: 0.6;">
+                <label>金額</label>
+                <input type="number" id="price" placeholder="$">
+            </div>
+        </div>
+        <div class="input-group">
+            <label>品項</label>
+            <input type="text" id="drink" placeholder="飲料名稱">
+        </div>
+        <div class="input-row">
+            <div class="input-group">
+                <label>調整</label>
+                <input type="text" id="sugarIce" placeholder="微糖微冰">
+            </div>
+            <div class="input-group">
+                <label>推薦度</label>
+                <select id="rating">
+                    <option value="5">⭐⭐⭐⭐⭐</option>
+                    <option value="4">⭐⭐⭐⭐</option>
+                    <option value="3">⭐⭐⭐</option>
+                    <option value="2">⭐⭐</option>
+                    <option value="1">⭐</option>
+                </select>
+            </div>
+        </div>
+        <button class="add-btn" onclick="addRecord()">存入紀錄</button>
+    </div>
+
+    <div id="recordDisplay"></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', renderRecords);
+
+    function addRecord() {
+        const shop = document.getElementById('shop').value.trim();
+        const drink = document.getElementById('drink').value.trim();
+        const price = parseInt(document.getElementById('price').value) || 0;
+        const sugarIce = document.getElementById('sugarIce').value.trim();
+        const rating = parseInt(document.getElementById('rating').value);
+
+        if (!shop || !drink) {
+            alert('請填寫店家與品項名稱');
+            return;
+        }
+
+        const record = { id: Date.now(), shop, drink, price, sugarIce, rating };
+        let records = JSON.parse(localStorage.getItem('drinkRecords') || '[]');
+        records.push(record);
+        localStorage.setItem('drinkRecords', JSON.stringify(records));
+
+        // 重置輸入
+        ['shop', 'drink', 'price', 'sugarIce'].forEach(id => document.getElementById(id).value = '');
+        renderRecords();
+    }
+
+    function renderRecords() {
+        const display = document.getElementById('recordDisplay');
+        const records = JSON.parse(localStorage.getItem('drinkRecords') || '[]');
+        
+        // 更新儀表板
+        const totalSum = records.reduce((sum, r) => sum + r.price, 0);
+        document.getElementById('totalCost').innerText = `$${totalSum}`;
+        document.getElementById('totalCups').innerText = `${records.length} 杯`;
+
+        if (records.length === 0) {
+            display.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">還沒有任何紀錄喔 🥤</p>';
+            return;
+        }
+
+        // 分組
+        const grouped = records.reduce((acc, obj) => {
+            const key = obj.shop;
+            if (!acc[key]) acc[key] = [];
+            acc[key].push(obj);
+            return acc;
+        }, {});
+
+        let html = '';
+        const sortedShops = Object.keys(grouped).sort();
+
+        sortedShops.forEach(shopName => {
+            const shopItems = grouped[shopName].sort((a, b) => b.rating - a.rating);
+            const shopTotal = shopItems.reduce((sum, r) => sum + r.price, 0);
+
+            html += `<div class="shop-group">
+                <div class="shop-title">
+                    <span>${shopName}</span>
+                    <span style="font-size:0.7em; color:#888; font-weight:normal;">
+                        ${shopItems.length}杯 / 小計 $${shopTotal}
+                    </span>
+                </div>`;
+            
+            shopItems.forEach(item => {
+                html += `
+                    <div class="record-card">
+                        <div class="card-top">
+                            <div>
+                                <span class="drink-name">${item.drink}</span>
+                                <span class="rating-stars">${'★'.repeat(item.rating)}${'☆'.repeat(5-item.rating)}</span>
+                            </div>
+                            <span class="price-text">$${item.price}</span>
+                        </div>
+                        <div class="card-bottom">
+                            <span>${item.sugarIce || '未備註'}</span>
+                            <span class="del-link" onclick="deleteRecord(${item.id})">刪除</span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        });
+
+        display.innerHTML = html;
+    }
+
+    function deleteRecord(id) {
+        if(!confirm('要刪除這筆喝過的痕跡嗎？')) return;
+        let records = JSON.parse(localStorage.getItem('drinkRecords') || '[]');
+        records = records.filter(r => r.id !== id);
+        localStorage.setItem('drinkRecords', JSON.stringify(records));
+        renderRecords();
+    }
+</script>
+
+</body>
+</html>
